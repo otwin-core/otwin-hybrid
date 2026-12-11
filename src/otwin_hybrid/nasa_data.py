@@ -77,7 +77,9 @@ def load_cell(path: Path) -> CellSeries:
         if not np.isfinite(value) or value <= 0:
             continue
         if float(record["ambient_temperature"]) != protocol.ambient_c:
-            raise ValueError(f"{cell}: unexpected ambient temperature at discharge {discharge_count}")
+            raise ValueError(
+                f"{cell}: unexpected ambient temperature at discharge {discharge_count}"
+            )
         cycles.append(discharge_count)
         capacity.append(value)
     if len(capacity) < 10:

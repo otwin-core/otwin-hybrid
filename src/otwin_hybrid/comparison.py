@@ -220,6 +220,10 @@ def fit_hybrid(n: np.ndarray, soh: np.ndarray, c: float, z: float) -> MLPRegress
     return net
 
 
+def predict_hybrid(net: MLPRegressor, n: np.ndarray, c: float, z: float) -> np.ndarray:
+    return wang_power_law(n, c, z) + net.predict(_features(n))
+
+
 def _features(n: np.ndarray) -> np.ndarray:
     """Cycle number, scaled. Scaling matters: raw cycle counts saturate tanh."""
     n = np.asarray(n, dtype=float).reshape(-1, 1)
@@ -307,7 +311,7 @@ def run_battery(g: pd.DataFrame, battery: str) -> BatteryResult:
     # --- forecast the held-out future ---
     phys_te = wang_power_law(n_te, c, z)
     gp_te = gp.predict(n_te.reshape(-1, 1))
-    hyb_te = phys_te + net.predict(_features(n_te))
+    hyb_te = predict_hybrid(net, n_te, c, z)
     pers_te = persistence(s_tr, len(n_te))
     drift_te = drift(n_tr, s_tr, n_te)
 
@@ -345,7 +349,7 @@ def run_battery(g: pd.DataFrame, battery: str) -> BatteryResult:
         curves[name] = col
     # in-sample fits, for the diagnostics panel
     curves["physics_fit"] = wang_power_law(n, c, z)
-    curves["hybrid_fit"] = curves["physics_fit"] + net.predict(_features(n))
+    curves["hybrid_fit"] = predict_hybrid(net, n, c, z)
 
     return BatteryResult(
         battery=battery,
