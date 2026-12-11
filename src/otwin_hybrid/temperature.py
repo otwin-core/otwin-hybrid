@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 
@@ -103,7 +104,7 @@ def replay(
     cold_counts = [int(len(cold.cycle) * part) for part in checkpoints]
     if min(warm_count, *cold_counts) < 6:
         raise ValueError("each model needs at least six observations for calibration")
-    if any(a >= b for a, b in zip(cold_counts, cold_counts[1:])):
+    if any(a >= b for a, b in pairwise(cold_counts)):
         raise ValueError("checkpoints must reveal new observations in ascending order")
 
     transferred = predict(warm, warm_count, cold.cycle)
