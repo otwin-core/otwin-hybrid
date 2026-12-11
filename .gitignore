@@ -17,3 +17,6 @@ htmlcov/
 .DS_Store
 *.so
 _spec/
+
+/data/nasa/
+/cold-replay.html
