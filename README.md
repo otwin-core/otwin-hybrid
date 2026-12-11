@@ -261,3 +261,28 @@ See [CITATION.cff](CITATION.cff). The degradation law is Wang, J. et al. (2011),
 ## License
 
 Apache 2.0.
+
+## Cold forecast replay in this fork
+
+I added a small test for taking a battery model trained at 24 °C and using it
+on a colder run. The report compares that fixed forecast with the same hybrid
+model refitted as more 4 °C measurements come in.
+
+```bash
+python -m pip install -e .
+python -m otwin_hybrid.nasa_data
+python -m otwin_hybrid.cold_replay
+```
+
+Open `cold-replay.html` and step through the 10th, 17th and 28th discharge
+cycles. Each step uses the same held-out measurements for both forecasts.
+After the actual SoH has already crossed 80%, the report stops scoring a
+prediction for that crossing. Curve RMSE is still available.
+
+The two NASA Ames runs are B0005 (24 °C, 2 A) and B0048 (4 °C, 1 A). Both
+use a 2.7 V discharge cutoff. Since the discharge current also differs, the
+comparison is about transfer between operating conditions. The download uses
+a pinned mirror of the [NASA battery data][nasa-data]. Raw files and the
+generated report stay local.
+
+[nasa-data]: https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/
